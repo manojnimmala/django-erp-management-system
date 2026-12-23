@@ -1,0 +1,4 @@
+<nav class="choices" aria-label="Accounts">
+    <a href="{% url 'profit' %}?month={{ month|date:"Y-m" }}" {% if tab == 'profit' %}aria-current="page"{% endif %}>Profit and loss</a>
+    <a href="{% url 'expenses' %}?month={{ month|date:"Y-m" }}" {% if tab == 'expenses' %}aria-current="page"{% endif %}>Expenses</a>
+</nav>

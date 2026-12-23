@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% load ui %}
+
+{% block title %}Page not found{% endblock %}
+
+{% block content %}
+<div class="panel empty">
+    {% picture 'box' %}
+    <h1 class="mb-2" style="color: var(--text)">Page not found</h1>
+    <p>The record may have been deleted, or the address is wrong.</p>
+    <a class="btn btn-primary" href="{% url 'home' %}">Go to dashboard</a>
+</div>
+{% endblock %}

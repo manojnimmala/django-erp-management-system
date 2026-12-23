@@ -1,0 +1,10 @@
+{% load ui %}
+{% if page.paginator.num_pages > 1 %}
+<nav class="pages" aria-label="Pages">
+    <span>{{ page.start_index }} to {{ page.end_index }} of {{ page.paginator.count }}</span>
+    <span>
+        {% if page.has_previous %}<a class="icon-button" href="?page={{ page.previous_page_number }}{{ extra }}" aria-label="Newer">{% icon 'back' %}</a>{% endif %}
+        {% if page.has_next %}<a class="icon-button" href="?page={{ page.next_page_number }}{{ extra }}" aria-label="Older">{% icon 'next' %}</a>{% endif %}
+    </span>
+</nav>
+{% endif %}

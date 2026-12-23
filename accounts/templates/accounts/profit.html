@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% load ui %}
+
+{% block title %}Profit and loss{% endblock %}
+
+{% block content %}
+<div class="page-head"><h1>Accounts</h1>{% include 'month.html' %}</div>
+<div class="section-head no-print">
+    {% include 'accounts/tabs.html' with tab='profit' %}
+    <button class="btn btn-plain" type="button" onclick="window.print()">{% icon 'print' %}Print or save as PDF</button>
+</div>
+
+{% if report.without_cost %}
+<div class="notice error">{% icon 'warning' %}{{ report.without_cost }} sold product{{ report.without_cost|pluralize:" has,s have" }} no buying price, so the profit looks too high. Add the buying price in Inventory before the next sale.</div>
+{% endif %}
+
+<section class="panel ink pay-bar">
+    <div>
+        <span class="soft">{% if report.net < 0 %}Net loss{% else %}Net profit{% endif %}, {{ month|date:"F Y" }}</span>
+        <b {% if report.net < 0 %}class="loss"{% endif %}>{{ report.net|rupees }}</b>
+        {% if report.unpaid %}<span class="soft">Salaries of {{ report.unpaid|rupees }} are not paid yet. They are already taken off here.</span>{% endif %}
+    </div>
+    {% if report.unpaid %}<a class="btn btn-primary no-print" href="{% url 'salaries' %}?month={{ month|date:"Y-m" }}">See salaries</a>{% endif %}
+</section>
+
+<div class="board">
+    <section class="panel sales-card-width">
+        <div class="panel-head"><h2>Profit and loss</h2></div>
+        <dl class="statement">
+            <div><dt>Sales</dt><dd>{{ report.sales|rupees }}</dd></div>
+            <div><dt>Buying price of the products sold</dt><dd>−{{ report.cost|rupees }}</dd></div>
+            <div class="sum"><dt>Gross profit</dt><dd>{{ report.gross|rupees }}</dd></div>
+            {% if report.salaries %}<div><dt>Salaries</dt><dd>−{{ report.salaries|rupees }}</dd></div>{% endif %}
+            {% if report.unpaid %}<div><dt>Salaries to pay</dt><dd>−{{ report.unpaid|rupees }}</dd></div>{% endif %}
+            {% for expense in report.expenses %}<div><dt>{{ expense.name }}</dt><dd>−{{ expense.amount|rupees }}</dd></div>{% endfor %}
+            <div class="result"><dt>{% if report.net < 0 %}Net loss{% else %}Net profit{% endif %}</dt><dd {% if report.net < 0 %}class="loss"{% endif %}>{{ report.net|rupees }}</dd></div>
+        </dl>
+    </section>
+    <section class="panel side">
+        <div class="panel-head"><h2>Net profit by month</h2></div>
+        <ul class="months">
+            {% for one in history %}
+            <li>
+                <div class="line"><a href="?month={{ one.month|date:"Y-m" }}">{{ one.month|date:"F Y" }}</a><strong {% if one.net < 0 %}class="loss"{% endif %}>{{ one.net|rupees }}</strong></div>
+                <i {% if one.net < 0 %}class="minus"{% endif %} style="width: {{ one.width }}%"></i>
+            </li>
+            {% endfor %}
+        </ul>
+    </section>
+</div>
+{% endblock %}

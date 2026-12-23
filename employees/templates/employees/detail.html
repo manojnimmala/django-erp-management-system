@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% load ui %}
+
+{% block title %}{{ employee.name }}{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <a href="{% url 'employee_list' %}">{% icon 'back' %} All employees</a>
+    <a class="btn btn-plain" href="{% url 'update_employee' employee.id %}">{% icon 'edit' %}Edit</a>
+</div>
+
+<div class="board">
+    <section class="panel ink panel-body full" style="grid-column: 1 / -1">
+        <div class="profile">
+            <span class="avatar" aria-hidden="true">{{ employee.name|initials }}</span>
+            <div><h1>{{ employee.name }}</h1><span class="soft">{{ employee.job_title }}{% if not employee.active %} (left){% endif %}</span></div>
+        </div>
+        <dl class="facts">
+            <div><dt>Monthly salary</dt><dd>{{ employee.salary|rupees }}</dd></div>
+            <div><dt>Joined on</dt><dd>{{ employee.joined|date:"j F Y"|default:"Not added" }}</dd></div>
+            <div><dt>Phone</dt><dd>{{ employee.phone|default:"Not added" }}</dd></div>
+            <div><dt>Email</dt><dd>{{ employee.email }}</dd></div>
+        </dl>
+    </section>
+
+    <section class="panel side full">
+        <div class="panel-head"><h2>Attendance</h2>{% include 'month.html' %}</div>
+        <div class="calendar">
+            <b>Mon</b><b>Tue</b><b>Wed</b><b>Thu</b><b>Fri</b><b>Sat</b><b>Sun</b>
+            {% for day in days %}<span class="{% if day.outside %}outside{% elif day.status %}day-{{ day.status }}{% endif %}" title="{{ day.date|date:"j F" }}: {{ day.name }}">{{ day.date.day }}</span>{% endfor %}
+        </div>
+        <div class="day-counts">{% for one in counts %}<span class="day-badge day-{{ one.status }}">{{ one.name }}: {{ one.count }}</span>{% endfor %}</div>
+    </section>
+
+    <section class="panel sales-card-width full">
+        <div class="panel-head"><h2>Paid salaries</h2></div>
+        {% if payments %}
+        <div class="table-box">
+        <table class="list">
+            <thead><tr><th>Month</th><th class="number">Unpaid days</th><th class="number phone-hide">Deduction</th><th class="number">Paid</th></tr></thead>
+            <tbody>
+                {% for payment in payments %}
+                <tr>
+                    <td><a class="main" href="{% url 'payslip' payment.id %}">{{ payment.month|date:"F Y" }}</a></td>
+                    <td class="number">{{ payment.unpaid_days|floatformat }}</td>
+                    <td class="number phone-hide">{{ payment.deduction|rupees }}</td>
+                    <td class="number main">{{ payment.paid|rupees }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        </div>
+        {% else %}
+        <div class="empty">{% picture 'folder' %}No salary paid yet.</div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

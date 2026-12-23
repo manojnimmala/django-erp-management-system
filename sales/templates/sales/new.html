@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% load static ui %}
+
+{% block title %}New sale{% endblock %}
+
+{% block content %}
+<div class="page-head"><h1>New sale</h1></div>
+
+<div class="order" data-type="sale" data-max-quantity="100000">
+    {% include 'order_products.html' with type='sale' %}
+
+    <form method="post" class="panel panel-body cart fields ink" id="cart">
+        {% csrf_token %}
+        <h2>Bill</h2>
+        {% if error %}<div class="notice error mt-3" role="alert">{% icon 'warning' %}{{ error }}</div>{% endif %}
+        <ul class="cart-lines"><li class="cart-empty">Click a product to add it.</li></ul>
+
+        <div class="field">
+            <label for="id_customer">Customer name (optional)</label>
+            {{ form.customer }}
+            {% for problem in form.customer.errors %}<div class="field-error">{{ problem }}</div>{% endfor %}
+        </div>
+        <fieldset class="field">
+            <legend>Paid by</legend>
+            <div class="radio-tiles payments">
+                {% for radio in form.payment %}
+                <label>{{ radio.tag }}{% if radio.data.value == 'cash' %}{% icon 'cash' %}{% elif radio.data.value == 'upi' %}{% icon 'upi' %}{% else %}{% icon 'card' %}{% endif %}{{ radio.choice_label }}</label>
+                {% endfor %}
+            </div>
+            {% for problem in form.payment.errors %}<div class="field-error">{{ problem }}</div>{% endfor %}
+        </fieldset>
+
+        <div class="order-total"><span>Total</span><b data-total>₹0</b></div>
+        <button class="btn btn-primary btn-lg w-100" data-save>Complete sale</button>
+    </form>
+
+    <a class="btn btn-primary cart-link" href="#cart" hidden><span data-count></span><span>See bill: <span data-total></span></span></a>
+</div>
+{% endblock %}
+
+{% block script %}<script src="{% static 'js/order.js' %}?v=3"></script>{% endblock %}

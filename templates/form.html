@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="page-head"><h1>{{ title }}</h1></div>
+<form method="post" class="fields panel panel-body form-page">
+    {% csrf_token %}
+    <div class="form-grid">{% include 'fields.html' %}</div>
+    <div class="form-buttons">
+        <button class="btn btn-primary">{{ button|default:title }}</button>
+        <a class="btn btn-plain" href="{% url back_url %}">Cancel</a>
+    </div>
+</form>
+{% endblock %}

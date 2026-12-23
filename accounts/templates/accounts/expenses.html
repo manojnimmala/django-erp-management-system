@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% load ui %}
+
+{% block title %}Expenses{% endblock %}
+
+{% block content %}
+<div class="page-head"><h1>Accounts</h1>{% include 'month.html' %}</div>
+<div class="section-head">{% include 'accounts/tabs.html' with tab='expenses' %}</div>
+
+<div class="board">
+    <section class="panel two-thirds full">
+        <div class="panel-head"><h2>Expenses</h2><strong>{{ total|rupees }}</strong></div>
+        {% if expenses %}
+        <div class="table-box">
+        <table class="list">
+            <thead><tr><th>Type</th><th class="phone-hide">Date</th><th class="number">Amount</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
+            <tbody>
+                {% for expense in expenses %}
+                <tr>
+                    <td><span class="main">{{ expense.get_category_display }}</span><span class="note">{{ expense.note }}</span></td>
+                    <td class="phone-hide">{{ expense.date|date:"j M Y" }}</td>
+                    <td class="number main">{{ expense.amount|rupees }}</td>
+                    <td class="actions">{% url 'delete_expense' expense.id as url %}{% include 'delete_button.html' with what='expense' %}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        </div>
+        {% else %}
+        <div class="empty">{% picture 'folder' %}No expenses in {{ month|date:"F Y" }}.</div>
+        {% endif %}
+    </section>
+    <form method="post" class="panel panel-body fields third full">
+        {% csrf_token %}
+        <h2 class="mb-3">Add an expense</h2>
+        {% include 'fields.html' %}
+        <button class="btn btn-primary w-100">Add expense</button>
+    </form>
+</div>
+{% endblock %}

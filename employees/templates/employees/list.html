@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% load ui %}
+
+{% block title %}Employees{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1>Employees</h1>
+        <p>{{ working }} {{ working|pluralize:"person,people" }}, {{ total_salary|rupees }} in salaries each month</p>
+    </div>
+    <a class="btn btn-plain" href="{% url 'add_employee' %}">{% icon 'plus' %}Add employee</a>
+</div>
+<div class="section-head">{% include 'employees/tabs.html' with tab='people' %}</div>
+
+<div class="panel">
+    {% if employees %}
+    <div class="table-box">
+    <table class="list">
+        <thead><tr><th>Name</th><th>Today</th><th class="phone-hide">Phone</th><th class="number">Salary</th><th class="phone-hide"><span class="visually-hidden">Actions</span></th></tr></thead>
+        <tbody>
+            {% for employee in employees %}
+            <tr>
+                <td><span class="with-picture"><span class="avatar phone-hide" aria-hidden="true">{{ employee.name|initials }}</span><span><a class="main" href="{% url 'employee_detail' employee.id %}">{{ employee.name }}</a><span class="note">{{ employee.job_title }}</span></span></span></td>
+                <td>{% if not employee.active %}<span class="badge-pay">Left</span>{% elif employee.today %}<span class="day-badge day-{{ employee.today }}">{% if employee.today == 'half' %}Half day{% elif employee.today == 'leave' %}Paid leave{% else %}{{ employee.today|capfirst }}{% endif %}</span>{% else %}<span class="soft">Not marked</span>{% endif %}</td>
+                <td class="phone-hide">{{ employee.phone }}</td>
+                <td class="number">{{ employee.salary|rupees }}</td>
+                <td class="actions phone-hide">
+                    <a class="icon-button" href="{% url 'update_employee' employee.id %}" title="Edit" aria-label="Edit {{ employee.name }}">{% icon 'edit' %}</a>
+                    {% url 'delete_employee' employee.id as url %}{% include 'delete_button.html' with what='employee' %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    </div>
+    {% else %}
+    <div class="empty">{% picture 'chair' %}No employees yet. Add the first one.</div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,1 @@
+{% load ui %}<span class="badge-pay">{% if sale.payment == 'cash' %}{% icon 'cash' %}{% elif sale.payment == 'upi' %}{% icon 'upi' %}{% else %}{% icon 'card' %}{% endif %}{{ sale.get_payment_display }}</span>

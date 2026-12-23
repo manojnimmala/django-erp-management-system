@@ -1,0 +1,6 @@
+{% load ui %}
+<nav class="month" aria-label="Month">
+    <a class="icon-button" href="?month={{ previous|date:"Y-m" }}" aria-label="Month before">{% icon 'back' %}</a>
+    <span>{{ month|date:"F Y" }}</span>
+    {% if next %}<a class="icon-button" href="?month={{ next|date:"Y-m" }}" aria-label="Next month">{% icon 'next' %}</a>{% else %}<span class="icon-button" style="min-width: 0" aria-disabled="true">{% icon 'next' %}</span>{% endif %}
+</nav>

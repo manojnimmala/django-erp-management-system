@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% load ui %}
+
+{% block title %}Payslip{% endblock %}
+
+{% block content %}
+<div class="page-head no-print">
+    <a href="{% url 'salaries' %}?month={{ payment.month|date:"Y-m" }}">{% icon 'back' %} Salaries</a>
+    <button class="btn btn-plain" type="button" onclick="window.print()">{% icon 'print' %}Print or save as PDF</button>
+</div>
+
+<article class="panel bill">
+    <header class="bill-head ink">
+        <div class="brand">{% include 'brand.html' %}</div>
+        <div class="bill-number"><h1 class="visually-hidden">Payslip</h1><b>Payslip</b><span class="soft">{{ payment.month|date:"F Y" }}</span></div>
+    </header>
+    <dl class="bill-facts">
+        <div><dt>Employee</dt><dd>{{ payment.employee.name }}</dd></div>
+        <div><dt>Job</dt><dd>{{ payment.employee.job_title|default:"Not added" }}</dd></div>
+        <div><dt>Paid on</dt><dd>{{ payment.paid_on|date:"j F Y" }}</dd></div>
+    </dl>
+    <dl class="statement">
+        <div><dt>Monthly salary</dt><dd>{{ payment.salary|rupees }}</dd></div>
+        <div><dt>Deduction for {{ payment.unpaid_days|floatformat }} unpaid day{{ payment.unpaid_days|pluralize }}</dt><dd>−{{ payment.deduction|rupees }}</dd></div>
+        <div class="result"><dt>Paid</dt><dd>{{ payment.paid|rupees }}</dd></div>
+    </dl>
+</article>
+{% endblock %}

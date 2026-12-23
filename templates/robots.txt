@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /login/
+Disallow: /admin/
+Disallow: /sales/
+Disallow: /purchase/
+Disallow: /inventory/
+Disallow: /employees/
+Disallow: /accounts/
+Disallow: /assistant/

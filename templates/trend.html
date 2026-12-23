@@ -1,0 +1,5 @@
+{% load ui %}
+{% if value is None %}<span class="soft">No earlier data</span>
+{% elif value > 0 %}<span class="trend up">{% icon 'up' %}{{ value }}%</span> <span class="soft">more</span>
+{% elif value < 0 %}<span class="trend down">{% icon 'down' %}{{ value|cut:"-" }}%</span> <span class="soft">less</span>
+{% else %}<span class="soft">Same as before</span>{% endif %}

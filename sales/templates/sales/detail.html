@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% load ui %}
+
+{% block title %}{{ sale.number }}{% endblock %}
+
+{% block content %}
+<div class="page-head no-print">
+    <a href="{% url 'sales_list' %}">{% icon 'back' %} All sales</a>
+    <button class="btn btn-plain" type="button" onclick="window.print()">{% icon 'print' %}Print or save as PDF</button>
+</div>
+
+<article class="panel bill">
+    <header class="bill-head ink">
+        <div class="brand">{% include 'brand.html' %}</div>
+        <div class="bill-number"><h1 class="visually-hidden">Bill</h1><b>{{ sale.number }}</b><span class="soft">{{ sale.date|date:"j F Y" }}</span></div>
+    </header>
+    <dl class="bill-facts">
+        <div><dt>Customer</dt><dd>{{ sale.customer|default:"Walk-in customer" }}</dd></div>
+        <div><dt>Paid by</dt><dd>{{ sale.get_payment_display }}</dd></div>
+        {% if sale.sold_by %}<div><dt>Sold by</dt><dd>{{ sale.sold_by.username }}</dd></div>{% endif %}
+    </dl>
+    <div class="table-box">
+    <table class="list">
+        <thead><tr><th>Product</th><th class="number phone-hide">Price</th><th class="number">Quantity</th><th class="number">Amount</th></tr></thead>
+        <tbody>
+            {% for item in items %}
+            <tr>
+                <td><span class="with-picture"><span class="thumb phone-hide">{% picture item.product.picture %}</span><span class="main">{{ item.product.name }}</span></span></td>
+                <td class="number phone-hide">{{ item.price|rupees }}</td>
+                <td class="number">{{ item.quantity }}</td>
+                <td class="number">{{ item.subtotal|rupees }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+        <tfoot><tr><td>Total</td><td class="phone-hide"></td><td colspan="2" class="number">{{ total|rupees }}</td></tr></tfoot>
+    </table>
+    </div>
+</article>
+{% endblock %}

@@ -1,36 +1,139 @@
 {% extends 'base.html' %}
+{% load l10n static ui %}
 
 {% block content %}
+<h1 class="visually-hidden">Dashboard</h1>
 
-<h2>ERP Dashboard</h2>
+<div class="board">
+    <section class="panel ink sales-card full">
+        <div class="sales-head">
+            <span class="soft">Sales, last {{ days }} days</span>
+            <nav class="choices" aria-label="Period">
+                {% for period in periods %}<a href="?days={{ period }}" {% if period == days %}aria-current="true"{% endif %}>{{ period }} days</a>{% endfor %}
+            </nav>
+        </div>
+        <div class="total"><b>{{ sales_value|rupees }}</b><span>{% include 'trend.html' with value=sales_change %}</span></div>
+        <div class="sales-facts">
+            <span><b>{{ bills }}</b> <span class="soft">bill{{ bills|pluralize }}</span></span>
+            <span><b>{{ average|rupees }}</b> <span class="soft">average bill</span></span>
+            {% if profit is not None %}<span><b>{{ profit|rupees }}</b> <span class="soft">profit on products</span></span>{% endif %}
+            <span><b>{{ stock.value|default:0|rupees }}</b> <span class="soft">stock value</span></span>
+        </div>
+        <div class="chart"><div class="chart-tip" hidden><span></span><b></b><small></small></div></div>
+        <div class="legend"><span>Last {{ days }} days</span><span class="earlier">{{ days }} days before</span></div>
+        {{ chart|json_script:"chart-data" }}
+        <table class="visually-hidden">
+            <caption>Sales per day</caption>
+            <tr><th>Date</th><th>Sales</th></tr>
+            {% for day in chart %}<tr><td>{{ day.date }}</td><td>{{ day.now|rupees }}</td></tr>{% endfor %}
+        </table>
+    </section>
 
-<div class="dashboard">
+    <section class="urgent side full" aria-label="Products to buy soon">
+        {% for product in products_to_buy|slice:":5" %}
+        <div class="urgent-product" id="urgent-{{ product.id|unlocalize }}" {% if not forloop.first %}hidden{% endif %}>
+            <h2>{{ product.name }}: {% if product.quantity <= 0 %}out of stock{% elif product.days_left is None %}only {{ product.quantity }} left{% elif product.days_left < 1 %}ends today{% else %}{{ product.days_left }} day{{ product.days_left|pluralize }} left{% endif %}</h2>
+            <p>{% if product.sold %}You sold {{ product.sold }} in the last 30 days. {% endif %}Buy about {{ product.to_buy }} now.</p>
+            {% picture product.picture %}
+            <a class="btn btn-dark btn-lg" href="{% url 'add_purchase' %}?quantity_{{ product.id|unlocalize }}={{ product.to_buy|unlocalize }}">Buy {{ product.to_buy }} now</a>
+        </div>
+        {% empty %}
+        <div class="urgent-product">
+            <h2>Your stock is fine</h2>
+            <p>Every product will last more than a week.</p>
+            {% picture 'box' %}
+            <a class="btn btn-dark btn-lg" href="{% url 'product_list' %}">See stock</a>
+        </div>
+        {% endfor %}
+        {% if products_to_buy|length > 1 %}
+        <div class="urgent-more">
+            {% for product in products_to_buy|slice:":5" %}
+            <button type="button" data-show="urgent-{{ product.id|unlocalize }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}" title="{{ product.name }}" aria-label="Show {{ product.name }}">{% picture product.picture %}</button>
+            {% endfor %}
+            <a href="{% url 'add_purchase' %}?{% for product in products_to_buy %}{% if not forloop.first %}&amp;{% endif %}quantity_{{ product.id|unlocalize }}={{ product.to_buy|unlocalize }}{% endfor %}">Buy all {{ products_to_buy|length }}</a>
+        </div>
+        {% endif %}
+    </section>
 
-    <div class="card">
-        <h3>Total Employees</h3>
-        <p>{{ total_employees }}</p>
-    </div>
+    <section class="panel two-thirds full">
+        <div class="panel-head"><h2>Latest sales</h2><a href="{% url 'sales_list' %}">See all</a></div>
+        {% if recent_sales %}
+        <div class="table-box">
+        <table class="list">
+            <thead><tr><th>Bill</th><th>Customer</th><th class="phone-hide">Paid by</th><th class="number">Total</th></tr></thead>
+            <tbody>
+                {% for sale in recent_sales %}
+                <tr>
+                    <td><a class="main" href="{% url 'sale_detail' sale.id %}">{{ sale.number }}</a><span class="note">{{ sale.date|date:"j M" }}</span></td>
+                    <td>{{ sale.customer|default:"Walk-in customer" }}</td>
+                    <td class="phone-hide">{% include 'payment_badge.html' %}</td>
+                    <td class="number main">{{ sale.total|rupees }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        </div>
+        {% else %}
+        <div class="empty">{% picture 'box' %}No sales yet. Press New sale to make the first bill.</div>
+        {% endif %}
+    </section>
 
-    <div class="card">
-        <h3>Total Products</h3>
-        <p>{{ total_products }}</p>
-    </div>
+    <section class="panel third full" id="buy-soon">
+        <div class="panel-head"><h2>Buy soon</h2><a href="{% url 'add_purchase' %}">New purchase</a></div>
+        {% if products_to_buy %}
+        <ul class="rows">
+            {% for product in products_to_buy|slice:":6" %}
+            <li>
+                {% picture product.picture %}
+                <div class="grow"><strong>{{ product.name }}</strong><span class="note">{{ product.quantity }} left. Buy about {{ product.to_buy }}.</span></div>
+                {% include 'days_badge.html' %}
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <div class="empty">{% picture 'box' %}Nothing to buy now.</div>
+        {% endif %}
+    </section>
 
-    <div class="card">
-        <h3>Total Purchases</h3>
-        <p>{{ total_purchases }}</p>
-    </div>
+    <section class="panel third">
+        <div class="panel-head"><h2>Top products</h2><span class="soft">{{ days }} days</span></div>
+        {% if top_products %}
+        <ul class="rows">
+            {% for product in top_products %}
+            <li>{% picture product.picture %}<strong class="grow text-truncate">{{ product.name }}</strong><span>{{ product.earned|rupees }}</span></li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <div class="empty">{% picture 'box' %}Nothing sold in this period.</div>
+        {% endif %}
+    </section>
 
-    <div class="card">
-        <h3>Total Sales</h3>
-        <p>{{ total_sales }}</p>
-    </div>
+    <section class="panel third">
+        <div class="panel-head"><h2>How customers paid</h2><span class="soft">{{ days }} days</span></div>
+        {% if payments %}
+        <div class="paid">
+        <svg class="ring" viewBox="0 0 100 100" aria-hidden="true">
+            {% for part in payments %}<circle class="pay-{{ part.type }}" cx="50" cy="50" r="40" pathLength="100" stroke-dasharray="{{ part.percent|unlocalize }} 100" stroke-dashoffset="-{{ part.start|unlocalize }}" transform="rotate(-90 50 50)"/>{% endfor %}
+            <text x="50" y="56">{{ payments.0.percent|floatformat:0 }}%</text>
+        </svg>
+        <ul class="rows">
+            {% for part in payments %}
+            <li><span class="pay-key pay-{{ part.type }}"></span><span class="grow">{{ part.name }}</span><strong>{{ part.total|rupees }}</strong></li>
+            {% endfor %}
+        </ul>
+        </div>
+        {% else %}
+        <div class="empty">{% picture 'box' %}No payments in this period.</div>
+        {% endif %}
+    </section>
 
-    <div class="card">
-        <h3>Total Stock</h3>
-        <p>{{ total_stock }}</p>
-    </div>
-
+    <section class="ask-card third full">
+        <h2>{% icon 'ai' %} Ask AI</h2>
+        <p>What do you want to know about your shop?</p>
+        {% for suggestion in suggestions %}<button type="button" data-ask="{% url 'assistant' %}">{{ suggestion }}</button>{% endfor %}
+        <a href="{% url 'assistant' %}">Ask something else</a>
+    </section>
 </div>
-
 {% endblock %}
+
+{% block script %}<script src="{% static 'js/chart.js' %}?v=3"></script>{% endblock %}

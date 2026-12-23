@@ -1,37 +1,80 @@
+{% load static ui %}
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>ERP System</title>
-    {% load static %}
-    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Dashboard{% endblock %} | {{ app_name }}</title>
+    <meta name="description" content="{% block meta_description %}{{ app_name }} — manage inventory, sales, purchases, accounts, employees, and AI insights in one place.{% endblock %}">
+    <meta name="robots" content="{% block meta_robots %}{% if user.is_authenticated %}noindex, nofollow{% else %}index, follow{% endif %}{% endblock %}">
+    <meta property="og:title" content="{{ app_name }}">
+    <meta property="og:description" content="Manage inventory, sales, purchases, accounts, employees, and AI insights in one place.">
+    <meta property="og:type" content="website">
+    <link rel="icon" href="{% static 'favicon.svg' %}" type="image/svg+xml">
+    <link rel="stylesheet" href="{% static 'vendor/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=10">
+    <link rel="stylesheet" href="{% static 'css/glass.css' %}?v=1">
+    <script>
+        // Set the saved colours before the page is drawn.
+        try { document.documentElement.dataset.theme = localStorage.getItem('theme') || 'light'; } catch (error) {}
+    </script>
 </head>
 <body>
+{% block body %}
+{% if user.is_authenticated %}
+<header class="top-bar no-print">
+    <button class="icon-button d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#menu" aria-controls="menu" aria-label="Open menu">{% icon 'menu' %}</button>
+    <a class="brand" href="{% url 'home' %}">{% include 'brand.html' %}</a>
 
-<div class="navbar">
-    {% if user.is_authenticated %}
-        <a href="/">Dashboard</a>
-        <a href="/employees/">Employees</a>
-        <a href="/inventory/">Inventory</a>
-        <a href="/purchase/">Purchase</a>
-        <a href="/sales/">Sales</a>
-        <a href="/logout/">Logout</a>
-    {% endif %}
-</div>
+    <nav class="menu-box offcanvas-lg offcanvas-start" tabindex="-1" id="menu" aria-label="Menu">
+        <div class="brand d-lg-none">{% include 'brand.html' %}</div>
+        <ul class="menu">
+            {% with path=request.path %}
+            <li><a href="{% url 'home' %}" {% if path == '/' %}aria-current="page"{% endif %}>Dashboard</a></li>
+            <li><a href="{% url 'sales_list' %}" {% if '/sales/' in path %}aria-current="page"{% endif %}>Sales</a></li>
+            <li><a href="{% url 'purchase_list' %}" {% if '/purchase/' in path %}aria-current="page"{% endif %}>Purchases</a></li>
+            <li><a href="{% url 'product_list' %}" {% if '/inventory/' in path %}aria-current="page"{% endif %}>Inventory</a></li>
+            {% if user.is_staff %}
+            <li><a href="{% url 'profit' %}" {% if '/accounts/' in path %}aria-current="page"{% endif %}>Accounts</a></li>
+            <li><a href="{% url 'employee_list' %}" {% if '/employees/' in path %}aria-current="page"{% endif %}>Employees</a></li>
+            {% endif %}
+            <li><a href="{% url 'assistant' %}" {% if '/assistant/' in path %}aria-current="page"{% endif %}>Ask AI</a></li>
+            {% endwith %}
+        </ul>
+    </nav>
 
-<div class="container">
-
-    {% if messages %}
-    {% for message in messages %}
-        <div class="message {{ message.tags }}">
-            {{ message }}
+    <div class="top-tools">
+        <button class="icon-button phone-hide" type="button" data-theme-switch title="Light or dark" aria-label="Switch between light and dark">{% icon 'moon' %}</button>
+        <a class="icon-button bell" href="{% url 'home' %}#buy-soon" title="Buy soon" aria-label="{{ products_to_buy|length }} products to buy soon">{% icon 'bell' %}{% if products_to_buy %}<b>{{ products_to_buy|length }}</b>{% endif %}</a>
+        <div class="dropdown">
+            <button class="avatar" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Your account">{{ user.username|initials }}</button>
+            <div class="dropdown-menu dropdown-menu-end account">
+                <strong>{{ user.username }}</strong>
+                <span class="soft">{% if user.is_staff %}Admin{% else %}Staff{% endif %}</span>
+                {% if user.is_superuser %}<a class="btn btn-plain" href="{% url 'admin:index' %}">Users and settings</a>{% endif %}
+                <button class="btn btn-plain d-sm-none" type="button" data-theme-switch>{% icon 'moon' %}Light or dark</button>
+                <form method="post" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button class="btn btn-plain">{% icon 'logout' %}Log out</button>
+                </form>
+            </div>
         </div>
-    {% endfor %}
+        <a class="btn btn-primary ms-1" aria-label="New sale" href="{% url 'add_sale' %}">{% icon 'plus' %}<span class="phone-hide">New sale</span></a>
+    </div>
+</header>
 {% endif %}
 
-    {% block content %}
-    {% endblock %}
+<main {% if user.is_authenticated %}class="page"{% else %}class="container py-5"{% endif %}>
+    {% for message in messages %}
+    <div class="notice no-print {{ message.tags }}" role="status">{% if message.tags == 'error' %}{% icon 'warning' %}{% else %}{% icon 'check' %}{% endif %}{{ message }}</div>
+    {% endfor %}
 
-</div>
+    {% block content %}{% endblock %}
+</main>
+{% endblock %}
 
+<script src="{% static 'vendor/bootstrap.bundle.min.js' %}"></script>
+<script src="{% static 'js/app.js' %}?v=3"></script>
+{% block script %}{% endblock %}
 </body>
 </html>
