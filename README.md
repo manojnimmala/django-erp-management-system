@@ -144,10 +144,9 @@ static/        CSS, JavaScript, pictures, font and Bootstrap
 docs/          screenshots
 ```
 
-## Team
+## Made by
 
-- Manoj Nimmala
-- Sindhura Chinthakindi
+Manoj Nimmala
 
 ## Credits
 
