@@ -1,9 +1,10 @@
 from django.urls import path
-from .views import product_list, add_product, update_product, delete_product
+
+from . import views
 
 urlpatterns = [
-    path('', product_list),
-    path('add/', add_product),
-    path('update/<int:id>/', update_product),
-    path('delete/<int:id>/', delete_product),
+    path('', views.product_list, name='product_list'),
+    path('add/', views.add_product, name='add_product'),
+    path('update/<int:id>/', views.update_product, name='update_product'),
+    path('delete/<int:id>/', views.delete_product, name='delete_product'),
 ]

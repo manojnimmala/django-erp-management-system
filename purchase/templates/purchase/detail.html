@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% load ui %}
+
+{% block title %}Purchase {{ purchase.id }}{% endblock %}
+
+{% block content %}
+<div class="page-head"><a href="{% url 'purchase_list' %}">{% icon 'back' %} All purchases</a></div>
+
+<article class="panel bill">
+    <header class="bill-head ink">
+        <h1>Purchase #{{ purchase.id }}</h1>
+        <div class="bill-number"><b>{{ purchase.supplier.name }}</b><span class="soft">{{ purchase.date|date:"j F Y" }}</span></div>
+    </header>
+    <table class="list">
+        <thead><tr><th>Product</th><th class="number phone-hide">Price for one</th><th class="number">Quantity</th><th class="number">Amount</th></tr></thead>
+        <tbody>
+            {% for item in items %}
+            <tr>
+                <td><span class="with-picture"><span class="thumb">{% picture item.product.picture %}</span><span class="main">{{ item.product.name }}</span></span></td>
+                <td class="number phone-hide">{{ item.cost|rupees }}</td>
+                <td class="number">{{ item.quantity }}</td>
+                <td class="number">{{ item.subtotal|rupees }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+        <tfoot><tr><td>Total</td><td class="phone-hide"></td><td colspan="2" class="number">{{ total|rupees }}</td></tr></tfoot>
+    </table>
+</article>
+{% endblock %}

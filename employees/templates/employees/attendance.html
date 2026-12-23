@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% load ui %}
+
+{% block title %}Attendance{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1>Employees</h1>
+        <p>{{ day|date:"l, j F Y" }}: {% if saved %}attendance is saved{% else %}not saved yet{% endif %}</p>
+    </div>
+    <form class="fields">
+        <input type="date" name="date" value="{{ day|date:"Y-m-d" }}" max="{{ today|date:"Y-m-d" }}" aria-label="Day" onchange="this.form.submit()">
+    </form>
+</div>
+<div class="section-head">{% include 'employees/tabs.html' with tab='attendance' %}</div>
+
+{% if employees %}
+<form method="post" class="fields">
+    {% csrf_token %}
+    <div class="panel attendance">
+        <table class="list">
+            <thead><tr><th>Name</th><th>Attendance</th></tr></thead>
+            <tbody>
+                {% for employee in employees %}
+                <tr>
+                    <td><span class="with-picture"><span class="avatar" aria-hidden="true">{{ employee.name|initials }}</span><span><span class="main">{{ employee.name }}</span><span class="note">{{ employee.job_title }}</span></span></span></td>
+                    <td>
+                        <div class="marks" role="radiogroup" aria-label="{{ employee.name }}">
+                            {% for value, label in statuses %}<label class="day-{{ value }}"><input type="radio" name="status_{{ employee.id }}" value="{{ value }}" {% if value == employee.status %}checked{% endif %}>{{ label }}</label>{% endfor %}
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="form-buttons"><button class="btn btn-primary btn-lg">Save attendance</button></div>
+</form>
+{% else %}
+<div class="panel empty">{% picture 'chair' %}Nobody worked here on this day.</div>
+{% endif %}
+{% endblock %}

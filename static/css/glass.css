@@ -1,0 +1,391 @@
+/* The glass look, on top of style.css.
+   To go back to the plain look, remove the glass.css line in templates/base.html. */
+
+:root {
+    --radius: 22px;
+    --radius-small: 12px;
+    --glass: rgba(255, 255, 255, 0.52);
+    --glass-strong: rgba(255, 255, 255, 0.66);
+    --edge: rgba(255, 255, 255, 0.8);
+    --shine: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 0 14px rgba(255, 255, 255, 0.3);
+    --shade: 0 10px 30px rgba(28, 48, 92, 0.1);
+    --blur: blur(22px) saturate(180%);
+    --soft: #464a50;
+    --accent-dark: #8a2d03;
+    --shelf: rgba(24, 40, 80, 0.055);
+    --line: rgba(24, 40, 80, 0.11);
+}
+
+[data-theme="dark"] {
+    --glass: rgba(255, 255, 255, 0.075);
+    --glass-strong: rgba(255, 255, 255, 0.11);
+    --edge: rgba(255, 255, 255, 0.15);
+    --shine: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    --shade: 0 10px 30px rgba(0, 0, 0, 0.35);
+    --soft: #bcc0c8;
+    --accent-dark: #ffa57c;
+}
+
+/* A black panel is dark glass */
+.ink {
+    --glass: rgba(13, 16, 25, 0.87);
+    --glass-strong: rgba(255, 255, 255, 0.09);
+    --edge: rgba(255, 255, 255, 0.16);
+    --shine: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    --soft: #bcc0c8;
+    --accent-dark: #ffa57c;
+}
+
+[data-theme="dark"] .ink {
+    --glass: rgba(4, 6, 12, 0.55);
+}
+
+[data-theme="dark"],
+.ink {
+    --shelf: rgba(255, 255, 255, 0.09);
+    --line: rgba(255, 255, 255, 0.12);
+}
+
+/* ---------- The colours behind the glass ---------- */
+
+body,
+[data-theme="dark"] body {
+    background: none;
+}
+
+html {
+    background-color: #dfe8fb;
+}
+
+html[data-theme="dark"] {
+    background-color: #0a0e19;
+}
+
+body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background:
+        radial-gradient(48vmax 40vmax at 4% 2%, rgba(130, 174, 255, 0.62), transparent 70%),
+        radial-gradient(42vmax 36vmax at 98% 12%, rgba(255, 164, 116, 0.7), transparent 70%),
+        radial-gradient(50vmax 40vmax at 82% 100%, rgba(122, 190, 255, 0.7), transparent 70%),
+        radial-gradient(42vmax 34vmax at 14% 98%, rgba(255, 190, 170, 0.65), transparent 70%);
+}
+
+[data-theme="dark"] body::before {
+    background:
+        radial-gradient(48vmax 40vmax at 4% 2%, rgba(44, 84, 190, 0.5), transparent 70%),
+        radial-gradient(40vmax 34vmax at 98% 12%, rgba(190, 78, 28, 0.42), transparent 70%),
+        radial-gradient(50vmax 40vmax at 82% 100%, rgba(24, 92, 160, 0.45), transparent 70%),
+        radial-gradient(40vmax 32vmax at 14% 98%, rgba(140, 56, 44, 0.35), transparent 70%);
+}
+
+/* ---------- Glass surfaces ---------- */
+
+/* The background is already soft, so only things that float over text are
+   blurred. This keeps scrolling fast. */
+.panel,
+[data-theme="dark"] .panel,
+.tile,
+.login-form,
+.message.assistant,
+.showcase > div {
+    border: 1px solid var(--edge);
+    background: var(--glass);
+    box-shadow: var(--shine), var(--shade);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+
+.tile {
+    border-radius: 18px;
+    box-shadow: var(--shine);
+}
+
+.tile-top,
+.thumb {
+    background-color: var(--glass-strong);
+}
+
+.tile-top {
+    border-radius: 12px;
+}
+
+.tile:hover:not(:disabled) {
+    background: var(--glass-strong);
+}
+
+.bill-head.ink {
+    border: 0;
+    background: var(--glass);
+    box-shadow: none;
+}
+
+.choices,
+.month,
+.search input,
+.order-tools .search input,
+.marks {
+    border-color: var(--edge);
+    background-color: var(--glass);
+    box-shadow: var(--shine);
+}
+
+.sales-card .choices,
+.panel .month {
+    background-color: var(--shelf);
+    box-shadow: none;
+}
+
+.btn-plain {
+    --bs-btn-bg: var(--glass-strong);
+    --bs-btn-border-color: var(--edge);
+    --bs-btn-hover-bg: var(--card);
+    --bs-btn-hover-border-color: var(--edge);
+    box-shadow: var(--shine);
+}
+
+.fields input:not([type="hidden"], [type="checkbox"], [type="radio"]),
+.fields select {
+    background-color: var(--glass-strong);
+}
+
+.fields select option {
+    background-color: var(--card);
+}
+
+.fields .stepper input {
+    background: none;
+}
+
+.demo button,
+.fields .radio-tiles label {
+    background-color: var(--shelf);
+}
+
+.demo button[aria-pressed="true"],
+.fields .radio-tiles label:has(:checked) {
+    background-color: var(--accent-soft);
+}
+
+/* ---------- The floating bar ---------- */
+
+.top-bar,
+[data-theme="dark"] .top-bar {
+    top: 0.625rem;
+    max-width: 1392px;
+    margin: 0.625rem 0.75rem 0;
+    padding: 0.4375rem 0.5rem 0.4375rem 1rem;
+    border: 0;
+    background: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: none;
+}
+
+/* The glass is a layer of its own. A blur on the bar itself would trap the
+   phone menu inside the bar. */
+.top-bar::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border: 1px solid var(--edge);
+    border-radius: 999px;
+    background-color: var(--glass-strong);
+    backdrop-filter: var(--blur);
+    -webkit-backdrop-filter: var(--blur);
+    box-shadow: var(--shine), var(--shade);
+}
+
+@media (min-width: 992px) {
+    .top-bar,
+    [data-theme="dark"] .top-bar {
+        margin: 0.75rem 1.5rem 0;
+    }
+
+    .menu,
+    [data-theme="dark"] .menu {
+        padding: 0;
+        border: 0;
+        background: none;
+        box-shadow: none;
+    }
+
+    .menu a {
+        padding: 0.4375rem clamp(0.1875rem, 2vw - 1rem, 0.9375rem);
+    }
+}
+
+@media (min-width: 1440px) {
+    .top-bar,
+    [data-theme="dark"] .top-bar {
+        margin-left: auto;
+        margin-right: auto;
+    }
+}
+
+@media (max-width: 991.98px) {
+    .top-bar,
+    [data-theme="dark"] .top-bar {
+        padding-left: 0.375rem;
+    }
+
+    .menu-box.offcanvas-lg {
+        --bs-offcanvas-bg: rgba(255, 255, 255, 0.9);
+        backdrop-filter: var(--blur);
+        -webkit-backdrop-filter: var(--blur);
+    }
+
+    [data-theme="dark"] .menu-box.offcanvas-lg {
+        --bs-offcanvas-bg: rgba(16, 20, 32, 0.9);
+    }
+}
+
+.account {
+    --bs-dropdown-bg: rgba(255, 255, 255, 0.78);
+    --bs-dropdown-border-color: var(--edge);
+    backdrop-filter: var(--blur);
+    -webkit-backdrop-filter: var(--blur);
+    box-shadow: var(--shine), 0 18px 44px rgba(28, 48, 92, 0.22);
+}
+
+[data-theme="dark"] .account {
+    --bs-dropdown-bg: rgba(24, 29, 44, 0.8);
+}
+
+.ask {
+    background: var(--glass-strong);
+    backdrop-filter: var(--blur);
+    -webkit-backdrop-filter: var(--blur);
+}
+
+/* ---------- Round shapes, like on a phone ---------- */
+
+.btn,
+.icon-button,
+.month .icon-button,
+.choices,
+.choices a,
+.choices button,
+.month,
+.search input,
+.ask {
+    border-radius: 999px;
+}
+
+.btn {
+    --bs-btn-border-radius: 999px;
+    --bs-btn-padding-x: 1.0625rem;
+}
+
+.btn-primary {
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 6px 16px rgba(255, 106, 43, 0.28);
+}
+
+.search input {
+    padding-left: 2.375rem;
+}
+
+/* ---------- Coloured glass ---------- */
+
+.urgent {
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    background: linear-gradient(150deg, rgba(255, 138, 84, 0.92), rgba(255, 98, 34, 0.88));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 12px 30px rgba(255, 106, 43, 0.24);
+}
+
+.urgent-more {
+    background-color: rgba(255, 255, 255, 0.24);
+}
+
+.ask-card {
+    border: 1px solid var(--edge);
+    background: linear-gradient(150deg, rgba(214, 227, 255, 0.72), rgba(160, 192, 255, 0.62));
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: var(--shine), var(--shade);
+}
+
+[data-theme="dark"] .ask-card {
+    background: linear-gradient(150deg, rgba(66, 98, 180, 0.42), rgba(38, 60, 122, 0.42));
+}
+
+.ask-card button,
+.suggestions button {
+    border: 1px solid var(--edge);
+    background-color: var(--glass-strong);
+    color: var(--text);
+}
+
+.suggestions button {
+    border-radius: 18px;
+    box-shadow: var(--shine);
+}
+
+.showcase .orange {
+    background: linear-gradient(150deg, rgba(255, 146, 94, 0.88), rgba(255, 98, 34, 0.84));
+}
+
+.showcase .sky {
+    background: linear-gradient(150deg, rgba(214, 227, 255, 0.7), rgba(160, 192, 255, 0.6));
+}
+
+/* The bill stays below the floating bar */
+@media (min-width: 992px) {
+    .cart {
+        top: 5rem;
+        max-height: calc(100vh - 6rem);
+    }
+}
+
+/* ---------- Plain surfaces when needed ---------- */
+
+/* Some people switch off see-through effects on their phone or computer */
+@media (prefers-reduced-transparency: reduce) {
+    :root,
+    [data-theme="dark"] {
+        --glass: var(--card);
+        --glass-strong: var(--card);
+        --blur: none;
+    }
+
+    .ink,
+    [data-theme="dark"] .ink {
+        --glass: #111111;
+    }
+}
+
+@media print {
+    html,
+    html[data-theme="dark"] {
+        background: #ffffff;
+    }
+
+    body::before {
+        display: none;
+    }
+
+    .panel,
+    [data-theme="dark"] .panel,
+    .ink.panel,
+    .bill-head.ink {
+        background: #ffffff;
+        box-shadow: none;
+        color: #111111;
+    }
+
+    /* Dark text on paper, also when the screen is in dark mode */
+    :root,
+    [data-theme="dark"],
+    .ink,
+    [data-theme="dark"] .ink {
+        --text: #111111;
+        --soft: #5a5d5b;
+        --accent-dark: #8a2d03;
+        --line: #d9dbd8;
+        --shelf: #f4f5f3;
+        --red: #b3211a;
+    }
+}

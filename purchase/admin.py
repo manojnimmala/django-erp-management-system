@@ -1,6 +1,9 @@
 from django.contrib import admin
-from .models import Supplier, Purchase, PurchaseItem
+
+from erp_project.read_only_admin import ReadOnlyAdmin
+
+from .models import Purchase, PurchaseItem, Supplier
 
 admin.site.register(Supplier)
-admin.site.register(Purchase)
-admin.site.register(PurchaseItem)
+admin.site.register(Purchase, ReadOnlyAdmin)
+admin.site.register(PurchaseItem, ReadOnlyAdmin)

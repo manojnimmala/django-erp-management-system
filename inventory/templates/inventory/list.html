@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% load ui %}
+
+{% block title %}Inventory{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1>Inventory</h1>
+        <p>{% if search %}Results for "{{ search }}". <a href="{% url 'product_list' %}">Show all products</a>{% else %}{{ products|length }} product{{ products|length|pluralize }}, stock value {{ stock_value|rupees }}{% endif %}</p>
+    </div>
+    {% if user.is_staff %}<a class="btn btn-plain" href="{% url 'add_product' %}">{% icon 'plus' %}Add product</a>{% endif %}
+</div>
+
+<div class="order-tools">
+    <form class="search" role="search">
+        {% icon 'search' %}
+        <input type="search" name="q" value="{{ search }}" placeholder="Search products" aria-label="Search products">
+    </form>
+<nav class="choices" aria-label="Category">
+    <a href="{% url 'product_list' %}" {% if not category %}aria-current="true"{% endif %}>All</a>
+    {% for value, label in categories %}<a href="?category={{ value }}" {% if value == category %}aria-current="true"{% endif %}>{{ label }}</a>{% endfor %}
+</nav>
+</div>
+
+<div class="panel">
+    {% if products %}
+    <div class="table-box">
+    <table class="list">
+        <thead><tr><th>Product</th><th class="phone-hide">Status</th><th class="number">Price</th><th class="number">Stock</th><th class="number phone-hide">Stock value</th>{% if user.is_staff %}<th><span class="visually-hidden">Actions</span></th>{% endif %}</tr></thead>
+        <tbody>
+            {% for product in products %}
+            <tr>
+                <td><span class="with-picture"><span class="thumb phone-hide">{% picture product.picture %}</span><span><span class="main">{{ product.name }}</span><span class="note">{{ product.get_category_display }}</span></span></span></td>
+                <td class="phone-hide">{% include 'stock_badge.html' %}</td>
+                <td class="number">{{ product.price|rupees }}</td>
+                <td class="number main">{{ product.quantity }}</td>
+                <td class="number phone-hide">{{ product.stock_value|rupees }}</td>
+                {% if user.is_staff %}
+                <td class="actions">
+                    <a class="icon-button" href="{% url 'update_product' product.id %}" title="Edit" aria-label="Edit {{ product.name }}">{% icon 'edit' %}</a>
+                    {% url 'delete_product' product.id as url %}{% include 'delete_button.html' with what='product' %}
+                </td>
+                {% endif %}
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    </div>
+    {% elif search %}
+    <div class="empty">{% picture 'box' %}No product matches "{{ search }}".</div>
+    {% else %}
+    <div class="empty">{% picture 'box' %}No products here yet. {% if user.is_staff %}Add the first one.{% else %}Ask your admin to add products.{% endif %}</div>
+    {% endif %}
+</div>
+{% endblock %}

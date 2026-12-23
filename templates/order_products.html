@@ -1,0 +1,42 @@
+{% load ui %}
+<section aria-label="Products">
+    <div class="order-tools">
+        <div class="search">
+            {% icon 'search' %}
+            <input type="search" id="tile-search" placeholder="Find a product" aria-label="Find a product">
+        </div>
+        <div class="choices">
+            <button type="button" data-category-button="" aria-pressed="true">All</button>
+            {% for value, label in categories %}<button type="button" data-category-button="{{ value }}" aria-pressed="false">{{ label }}</button>{% endfor %}
+        </div>
+    </div>
+    <div class="tiles">
+        {% for product in products %}
+        <button type="button" class="tile" data-id="{{ product.id }}" data-name="{{ product.name }}" data-price="{% if type == 'sale' %}{{ product.price }}{% else %}{{ product.cost }}{% endif %}" data-stock="{{ product.quantity }}" data-category="{{ product.category }}" {% if type == 'sale' and product.quantity <= 0 %}disabled{% endif %}>
+            <span class="tile-top">{% picture product.picture %}{% if product.is_low_stock %}{% include 'stock_badge.html' %}{% endif %}</span>
+            <b>{{ product.name }}</b>
+            <span class="tile-foot">
+                {% if type == 'sale' %}<strong>{{ product.price|rupees }}</strong>{% endif %}
+                <span class="soft">{{ product.quantity }} left</span>
+            </span>
+            <span class="tile-count" hidden></span>
+        </button>
+        {% endfor %}
+    </div>
+    <div class="empty" id="no-tiles" hidden>{% picture 'box' %}No product matches.</div>
+</section>
+
+<template id="cart-line">
+    <li>
+        <span class="thumb"><img class="picture" src="" alt=""></span>
+        <span><span class="main"></span><span class="note"></span></span>
+        <span class="stepper">
+            <button type="button">{% icon 'minus' %}</button>
+            <input type="text" inputmode="numeric" autocomplete="off">
+            <button type="button">{% icon 'plus' %}</button>
+        </span>
+        {% if type == 'purchase' %}<label class="cost">Price for one ₹<input type="text" inputmode="numeric" autocomplete="off"></label>{% endif %}
+    </li>
+</template>
+{{ order|json_script:"saved-order" }}
+{% if costs %}{{ costs|json_script:"saved-costs" }}{% endif %}

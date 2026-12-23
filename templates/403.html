@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% load ui %}
+
+{% block title %}No access{% endblock %}
+
+{% block content %}
+<div class="panel empty">
+    {% picture 'cabinet' %}
+    <h1 class="mb-2" style="color: var(--text)">Only admins can open this page</h1>
+    <p>You are logged in as {{ user.username }}, a staff account. Ask your admin if you need access.</p>
+    <a class="btn btn-primary" href="{% url 'home' %}">Go to dashboard</a>
+</div>
+{% endblock %}

@@ -1,0 +1,21 @@
+# Render reads this file and sets up the live demo.
+# There is no database on purpose: a free Render database stops after 30 days.
+# The demo uses SQLite and starts again with fresh demo data.
+services:
+  - type: web
+    name: godown-erp
+    runtime: python
+    plan: free
+    region: singapore
+    buildCommand: bash build.sh
+    startCommand: bash start.sh
+    # A new version goes live only after the tests on GitHub pass.
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEMO_LOGIN
+        value: "True"
+      # Render asks for this value. It is never written in this file.
+      - key: GROQ_API_KEY
+        sync: false

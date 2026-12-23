@@ -1,17 +1,63 @@
 {% extends 'base.html' %}
+{% load static ui %}
 
-{% block content %}
+{% block title %}Log in{% endblock %}
 
-<h2>Login</h2>
+{% block body %}
+<div class="login">
+    <main class="login-form">
+        <div class="brand">{% include 'brand.html' %}</div>
+        <h1>Log in</h1>
+        <form method="post" class="fields">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ next }}">
+            {% include 'fields.html' %}
+            <div class="show-password">
+                <input type="checkbox" id="show-password">
+                <label for="show-password">Show password</label>
+            </div>
+            <button class="btn btn-primary w-100" id="log-in">Log in</button>
+        </form>
 
-<form method="POST">
-    {% csrf_token %}
+        {% if demo_accounts %}
+        <div class="demo">
+            <p><strong>Just looking?</strong> Choose a demo account, then press Log in.</p>
+            {% for account in demo_accounts %}
+            <button type="button" data-username="{{ account.username }}" data-password="{{ account.password }}" aria-pressed="false">
+                <span class="main">{{ account.title }}</span>
+                <span class="note">{{ account.can }}</span>
+            </button>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </main>
 
-    <input type="text" name="username" placeholder="Username">
+    <aside class="showcase" aria-hidden="true">
+        <div class="orange"><p>Your shop in one place</p>{% picture 'backpack' %}</div>
+        <div class="ink"><p>Bill in a few clicks</p>{% picture 'laptop' %}</div>
+        <div class="sky"><p>Ask your shop</p><span>What should I buy this week?</span></div>
+    </aside>
+</div>
+{% endblock %}
 
-    <input type="password" name="password" placeholder="Password">
+{% block script %}
+<script>
+    const username = document.getElementById('id_username');
+    const password = document.getElementById('id_password');
 
-    <button type="submit">Login</button>
-</form>
+    document.getElementById('show-password').addEventListener('change', function () {
+        password.type = this.checked ? 'text' : 'password';
+    });
 
+    // A demo account only fills in the form. The normal login still checks it.
+    const accounts = document.querySelectorAll('.demo button');
+    accounts.forEach(function (button) {
+        button.addEventListener('click', function () {
+            username.value = button.dataset.username;
+            password.value = button.dataset.password;
+            accounts.forEach((other) => other.setAttribute('aria-pressed', other === button));
+            document.getElementById('log-in').focus();
+        });
+    });
+</script>
 {% endblock %}

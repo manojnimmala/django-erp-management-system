@@ -1,30 +1,26 @@
-"""
-URL configuration for erp_project project.
-
-The `urlpatterns` list routes URLs to views. For more information please see:
-    https://docs.djangoproject.com/en/6.0/topics/http/urls/
-Examples:
-Function views
-    1. Add an import:  from my_app import views
-    2. Add a URL to urlpatterns:  path('', views.home, name='home')
-Class-based views
-    1. Add an import:  from other_app.views import Home
-    2. Add a URL to urlpatterns:  path('', Home.as_view(), name='home')
-Including another URLconf
-    1. Import the include() function: from django.urls import include, path
-    2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
-"""
 from django.contrib import admin
-from django.urls import path, include
-from .views import home,login_view, logout_view
+from django.contrib.auth.decorators import login_not_required
+from django.contrib.auth.views import LoginView, LogoutView
+from django.urls import include, path
+from django.views.generic import TemplateView
+
+from .views import home
 
 urlpatterns = [
-    path('', home),
-    path('login/', login_view),
-    path('logout/', logout_view),
+    path('', home, name='home'),
+    path('robots.txt', login_not_required(
+        TemplateView.as_view(template_name='robots.txt', content_type='text/plain'),
+    ), name='robots_txt'),
+    path('login/', LoginView.as_view(
+        template_name='login.html',
+        redirect_authenticated_user=True,
+    ), name='login'),
+    path('logout/', LogoutView.as_view(), name='logout'),
     path('admin/', admin.site.urls),
     path('employees/', include('employees.urls')),
     path('inventory/', include('inventory.urls')),
     path('purchase/', include('purchase.urls')),
     path('sales/', include('sales.urls')),
+    path('accounts/', include('accounts.urls')),
+    path('assistant/', include('assistant.urls')),
 ]

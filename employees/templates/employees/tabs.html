@@ -1,0 +1,5 @@
+<nav class="choices" aria-label="Employees">
+    <a href="{% url 'employee_list' %}" {% if tab == 'people' %}aria-current="page"{% endif %}>People</a>
+    <a href="{% url 'attendance' %}" {% if tab == 'attendance' %}aria-current="page"{% endif %}>Attendance</a>
+    <a href="{% url 'salaries' %}" {% if tab == 'salaries' %}aria-current="page"{% endif %}>Salaries</a>
+</nav>

@@ -1,0 +1,1 @@
+{% if product.quantity <= 0 %}<span class="badge-out">Out of stock</span>{% elif product.is_low_stock %}<span class="badge-low">Low stock</span>{% else %}<span class="badge-in">In stock</span>{% endif %}

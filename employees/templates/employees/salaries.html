@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% load ui %}
+
+{% block title %}Salaries{% endblock %}
+
+{% block content %}
+<div class="page-head"><h1>Employees</h1>{% include 'month.html' %}</div>
+<div class="section-head">{% include 'employees/tabs.html' with tab='salaries' %}</div>
+
+{% if to_pay %}
+<form method="post" class="panel ink pay-bar" onsubmit="return confirm('Mark these salaries as paid? The payslips cannot be changed later.')">
+    {% csrf_token %}
+    <div>
+        <span class="soft">To pay for {{ month|date:"F Y" }}</span>
+        <b>{{ total_to_pay|rupees }}</b>
+        {% if not month_is_over %}<span class="soft">The month is not over yet, so later absences would not be counted.</span>{% endif %}
+    </div>
+    <button class="btn btn-primary btn-lg">Mark as paid</button>
+</form>
+<div class="panel mb-3">
+    <div class="table-box">
+    <table class="list">
+        <thead><tr><th>Name</th><th class="number phone-hide">Salary</th><th class="number">Unpaid days</th><th class="number phone-hide">Deduction</th><th class="number">To pay</th></tr></thead>
+        <tbody>
+            {% for row in to_pay %}
+            <tr>
+                <td><a class="main" href="{% url 'employee_detail' row.employee.id %}?month={{ month|date:"Y-m" }}">{{ row.employee.name }}</a></td>
+                <td class="number phone-hide">{{ row.salary|rupees }}</td>
+                <td class="number">{{ row.unpaid_days|floatformat }}</td>
+                <td class="number phone-hide">{{ row.deduction|rupees }}</td>
+                <td class="number main">{{ row.paid|rupees }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    </div>
+</div>
+{% endif %}
+
+{% if paid %}
+<div class="panel">
+    <div class="panel-head"><h2>Paid for {{ month|date:"F Y" }}</h2><strong>{{ total_paid|rupees }}</strong></div>
+    <div class="table-box">
+    <table class="list">
+        <thead><tr><th>Name</th><th class="number phone-hide">Salary</th><th class="number phone-hide">Unpaid days</th><th class="number">Paid</th><th class="number">Payslip</th></tr></thead>
+        <tbody>
+            {% for payment in paid %}
+            <tr>
+                <td class="main">{{ payment.employee.name }}</td>
+                <td class="number phone-hide">{{ payment.salary|rupees }}</td>
+                <td class="number phone-hide">{{ payment.unpaid_days|floatformat }}</td>
+                <td class="number main">{{ payment.paid|rupees }}</td>
+                <td class="number"><a href="{% url 'payslip' payment.id %}">Open</a></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    </div>
+</div>
+{% elif not to_pay %}
+<div class="panel empty">{% picture 'folder' %}No salaries for {{ month|date:"F Y" }}.</div>
+{% endif %}
+
+<p class="soft mt-3">One absent day takes off 1/30 of the salary, and a half day takes off half of that. Paid leave is not taken off.</p>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% load ui %}
+
+{% block title %}Sales{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <h1>Sales</h1>
+    <nav class="choices" aria-label="Paid by">
+        <a href="{% url 'sales_list' %}" {% if not payment %}aria-current="true"{% endif %}>All</a>
+        {% for value, label in payments %}<a href="?payment={{ value }}" {% if value == payment %}aria-current="true"{% endif %}>{{ label }}</a>{% endfor %}
+    </nav>
+</div>
+
+<div class="panel">
+    {% if page.object_list %}
+    <div class="table-box">
+    <table class="list">
+        <thead><tr><th>Bill</th><th>Customer</th><th class="phone-hide">Date</th><th class="phone-hide">Paid by</th><th class="number phone-hide">Items</th><th class="number">Total</th>{% if user.is_staff %}<th><span class="visually-hidden">Actions</span></th>{% endif %}</tr></thead>
+        <tbody>
+            {% for sale in page %}
+            <tr>
+                <td><a class="main" href="{% url 'sale_detail' sale.id %}">{{ sale.number }}</a></td>
+                <td>{{ sale.customer|default:"Walk-in customer" }}</td>
+                <td class="phone-hide">{{ sale.date|date:"j M Y" }}</td>
+                <td class="phone-hide">{% include 'payment_badge.html' %}</td>
+                <td class="number phone-hide">{{ sale.quantity }}</td>
+                <td class="number main">{{ sale.total|rupees }}</td>
+                {% if user.is_staff %}<td class="actions">{% url 'delete_sale' sale.id as url %}{% include 'delete_button.html' with what='sale' %}</td>{% endif %}
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    </div>
+    {% if payment %}{% with extra='&payment='|add:payment %}{% include 'pages.html' %}{% endwith %}{% else %}{% include 'pages.html' %}{% endif %}
+    {% else %}
+    <div class="empty">{% picture 'box' %}No sales here yet. Press New sale to make a bill.</div>
+    {% endif %}
+</div>
+{% endblock %}

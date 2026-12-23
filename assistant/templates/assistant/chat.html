@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% load static ui %}
+
+{% block title %}Ask AI{% endblock %}
+
+{% block content %}
+<div class="chat-layout">
+    <aside class="history-panel panel" aria-label="Chat history">
+        <div class="history-head">
+            <h2>History</h2>
+            <form method="post" action="{% url 'assistant_clear' %}" id="clear-chat">
+                {% csrf_token %}
+                <button class="btn btn-primary btn-sm">+ New chat</button>
+            </form>
+        </div>
+        <ul class="history-list" id="history-list">
+            {% for item in history %}
+            <li {% if active_conversation and active_conversation.id == item.id %}class="active"{% endif %} data-id="{{ item.id }}">
+                <a href="{% url 'assistant_conversation' item.id %}" title="{{ item.title }}">{{ item.title }}</a>
+                <form method="post" action="{% url 'assistant_delete' item.id %}">
+                    {% csrf_token %}
+                    <button class="icon-button" title="Delete chat" aria-label="Delete {{ item.title }}">&times;</button>
+                </form>
+            </li>
+            {% empty %}
+            <li class="history-empty soft" id="history-empty">No saved chats yet.</li>
+            {% endfor %}
+        </ul>
+    </aside>
+
+    <div class="chat">
+        <div class="page-head">
+            <div class="ai-head">
+                <span class="ai-badge" aria-hidden="true">{% icon 'ai' %}</span>
+                <div>
+                    <h1>Ask AI</h1>
+                    <p>Ask about your sales, stock, and purchases. Read-only access to live shop data.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="messages" aria-live="polite"></div>
+
+        <div class="suggestions" {% if chat %}hidden{% endif %}>
+            {% for suggestion in suggestions %}<button type="button">{{ suggestion }}</button>{% endfor %}
+        </div>
+
+        <form class="ask panel" action="{% url 'assistant_ask' %}" method="post" data-conversation-id="{{ active_conversation.id|default:'' }}">
+            {% csrf_token %}
+            <input type="text" name="question" maxlength="{{ longest }}" placeholder="Ask a question" aria-label="Your question" autocomplete="off" autofocus>
+            <button class="btn btn-primary">{% icon 'send' %}Ask</button>
+        </form>
+    </div>
+</div>
+{{ chat|json_script:"saved-chat" }}
+{% endblock %}
+
+{% block script %}<script src="{% static 'js/chat.js' %}?v=7"></script>{% endblock %}

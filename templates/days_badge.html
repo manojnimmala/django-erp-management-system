@@ -1,0 +1,1 @@
+{% if product.quantity <= 0 %}<span class="badge-out">Out of stock</span>{% elif product.days_left is None %}<span class="badge-low">Low stock</span>{% elif product.days_left < 1 %}<span class="badge-out">Ends today</span>{% else %}<span class="badge-low">About {{ product.days_left }} day{{ product.days_left|pluralize }}</span>{% endif %}

@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% load ui %}
+
+{% block title %}Purchases{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <h1>Purchases</h1>
+    <a class="btn btn-plain" href="{% url 'add_purchase' %}">{% icon 'plus' %}New purchase</a>
+</div>
+
+<div class="panel">
+    {% if page.object_list %}
+    <div class="table-box">
+    <table class="list">
+        <thead><tr><th>Purchase</th><th>Supplier</th><th class="phone-hide">Date</th><th class="number phone-hide">Items</th><th class="number">Cost</th>{% if user.is_staff %}<th><span class="visually-hidden">Actions</span></th>{% endif %}</tr></thead>
+        <tbody>
+            {% for purchase in page %}
+            <tr>
+                <td><a class="main" href="{% url 'purchase_detail' purchase.id %}">#{{ purchase.id }}</a></td>
+                <td>{{ purchase.supplier.name }}</td>
+                <td class="phone-hide">{{ purchase.date|date:"j M Y" }}</td>
+                <td class="number phone-hide">{{ purchase.total }}</td>
+                <td class="number main">{{ purchase.cost|rupees }}</td>
+                {% if user.is_staff %}<td class="actions">{% url 'delete_purchase' purchase.id as url %}{% include 'delete_button.html' with what='purchase' %}</td>{% endif %}
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    </div>
+    {% include 'pages.html' %}
+    {% else %}
+    <div class="empty">{% picture 'box' %}No purchases yet. Add one when stock arrives from a supplier.</div>
+    {% endif %}
+</div>
+{% endblock %}
