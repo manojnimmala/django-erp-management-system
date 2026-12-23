@@ -4,6 +4,10 @@
 
 ERP means Enterprise Resource Planning. This is a web application where a shop manages its products, purchases, sales and employees in one place. "Godown" is the Indian English word for a storeroom.
 
+**Live demo:** https://godown-ai-erp.onrender.com
+
+Choose a demo account on the login page. The site sleeps when nobody uses it, so the first visit can take about a minute.
+
 ![The dashboard with sales, a stock warning and the latest bills](docs/dashboard.webp)
 
 | Billing | Ask AI |
