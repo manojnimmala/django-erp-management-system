@@ -3,7 +3,7 @@
 # The demo uses SQLite and starts again with fresh demo data.
 services:
   - type: web
-    name: godown-erp
+    name: godown-ai-erp
     runtime: python
     plan: free
     region: singapore

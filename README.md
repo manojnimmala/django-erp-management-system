@@ -1,6 +1,6 @@
 # Godown ERP
 
-[![Tests](https://github.com/manojnimmala/django-erp-management-system/actions/workflows/tests.yml/badge.svg)](https://github.com/manojnimmala/django-erp-management-system/actions/workflows/tests.yml)
+[![Tests](https://github.com/manojnimmala/godown-ai-erp/actions/workflows/tests.yml/badge.svg)](https://github.com/manojnimmala/godown-ai-erp/actions/workflows/tests.yml)
 
 ERP means Enterprise Resource Planning. This is a web application where a shop manages its products, purchases, sales and employees in one place. "Godown" is the Indian English word for a storeroom.
 
@@ -74,8 +74,8 @@ flowchart LR
 You need Python 3.12 or newer.
 
 ```bash
-git clone https://github.com/manojnimmala/django-erp-management-system.git
-cd django-erp-management-system
+git clone https://github.com/manojnimmala/godown-ai-erp.git
+cd godown-ai-erp
 python -m venv venv
 venv\Scripts\activate
 pip install -r requirements.txt
